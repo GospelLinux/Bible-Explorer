@@ -1,0 +1,56 @@
+{
+  "name": "bible-explorer",
+  "version": "0.8.0",
+  "private": true,
+  "description": "English and Spanish Bible search and cross-reference explorer",
+  "main": "desktop.cjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "desktop": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "build:windows": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "org.bibleexplorer.desktop",
+    "productName": "Bible Explorer",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop.cjs",
+      "preload.cjs",
+      "ai.cjs",
+      "index.html",
+      "style.css",
+      "app.js",
+      "verses.json",
+      "cross-references.json",
+      "package.json",
+      "search.mjs",
+      "assets/theme/bible-connections-hero.png",
+      "assets/theme/app-icon.svg",
+      "gematria.mjs",
+      "original.mjs",
+      "original-language.json",
+      "hebrew-spanish.json",
+      "geography.mjs",
+      "geography.json",
+      "map-service.cjs",
+      "credentials.cjs",
+      "chatgpt-signin.cjs"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "Bible-Explorer-${version}-Windows-${arch}.${ext}",
+      "icon": "assets/theme/app-icon.svg"
+    },
+    "compression": "store"
+  },
+  "author": "Arnold Moran"
+}
