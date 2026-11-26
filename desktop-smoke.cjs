@@ -1,6 +1,6 @@
 'use strict';
 const {spawn}=require('node:child_process'),path=require('node:path'),fs=require('node:fs');
-const exe=path.join(__dirname,'release','Bible-Explorer-0.8.0-Windows-x64.exe');
+const exe=path.join(__dirname,'release',`Bible-Explorer-${require('./package.json').version}-Windows-x64.exe`);
 const testProfile=path.join(__dirname,'tests',`desktop-profile-${process.pid}`);fs.mkdirSync(testProfile,{recursive:true});
 const debugPort=19000+Math.floor(Math.random()*1000);
 const child=spawn(exe,[`--remote-debugging-port=${debugPort}`],{windowsHide:true,stdio:'ignore',env:{...process.env,BIBLE_EXPLORER_DATA_DIR:testProfile,OPENAI_API_KEY:'',GOOGLE_MAPS_STATIC_API_KEY:''}});

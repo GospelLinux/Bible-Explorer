@@ -1,6 +1,6 @@
 'use strict';
 const {spawn}=require('node:child_process'),path=require('node:path'),fs=require('node:fs');
-const exe=path.join(__dirname,'release','Bible-Explorer-0.8.0-Windows-x64.exe'),profile=path.join(__dirname,'tests',`desktop-settings-profile-${process.pid}`);fs.mkdirSync(profile,{recursive:true});const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const exe=path.join(__dirname,'release',`Bible-Explorer-${require('./package.json').version}-Windows-x64.exe`),profile=path.join(__dirname,'tests',`desktop-settings-profile-${process.pid}`);fs.mkdirSync(profile,{recursive:true});const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function launch(){
  const port=25000+Math.floor(Math.random()*1000),child=spawn(exe,[`--remote-debugging-port=${port}`],{windowsHide:true,stdio:'ignore',env:{...process.env,BIBLE_EXPLORER_DATA_DIR:profile,OPENAI_API_KEY:'',GOOGLE_MAPS_STATIC_API_KEY:''}});let pages;
  for(let i=0;i<90;i++){try{pages=await(await fetch(`http://127.0.0.1:${port}/json`)).json();pages=pages.filter(p=>p.url.startsWith('bible://app/'));if(pages.length)break}catch{}await wait(500)}if(!pages?.length){child.kill();throw Error('Desktop window did not start')}
