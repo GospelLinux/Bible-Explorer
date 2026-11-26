@@ -1,6 +1,6 @@
 {
   "name": "bible-explorer",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "English and Spanish Bible search and cross-reference explorer",
   "main": "desktop.cjs",
@@ -33,6 +33,7 @@
       "search.mjs",
       "editions.mjs",
       "esv-service.cjs",
+      "licensed-service.cjs",
       "assets/theme/bible-connections-hero.png",
       "assets/theme/app-icon.svg",
       "gematria.mjs",

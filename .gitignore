@@ -10,3 +10,11 @@ release/
 protected-settings.bin
 *.log
 tests/*-profile-*/
+tests/vault-check-*/
+.envrc
+.secrets/
+secrets/
+*.secret
+*.secrets
+*.credentials
+config.local.*

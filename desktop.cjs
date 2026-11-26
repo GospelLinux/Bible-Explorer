@@ -7,6 +7,7 @@ const {createMapService}=require('./map-service.cjs');
 const {createVault,saveKey}=require('./credentials.cjs');
 const {createChatGptSignIn}=require('./chatgpt-signin.cjs');
 const {createEsvService}=require('./esv-service.cjs');
+const {createLicensedService}=require('./licensed-service.cjs');
 // Allows isolated development/test profiles without touching the normal Windows settings.
 if(process.env.BIBLE_EXPLORER_DATA_DIR&&path.isAbsolute(process.env.BIBLE_EXPLORER_DATA_DIR))app.setPath('userData',path.resolve(process.env.BIBLE_EXPLORER_DATA_DIR));
 protocol.registerSchemesAsPrivileged([{scheme:'bible',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
@@ -16,6 +17,7 @@ app.whenReady().then(()=>{
  const encryption=safeStorage.isEncryptionAvailable()?{file:path.join(app.getPath('userData'),'protected-settings.bin'),encrypt:value=>safeStorage.encryptString(value),decrypt:value=>safeStorage.decryptString(value)}:{};
  const vault=createVault(encryption),study=createStudyService({apiKey:()=>vault.get('openai')||process.env.OPENAI_API_KEY}),maps=createMapService({apiKey:()=>vault.get('maps')||process.env.GOOGLE_MAPS_STATIC_API_KEY,signingSecret:()=>vault.get('mapsSigningSecret')||process.env.GOOGLE_MAPS_URL_SIGNING_SECRET}),chatgpt=createChatGptSignIn({vault});
  const esv=createEsvService({apiKey:()=>vault.get('esv')});
+ const licensed=createLicensedService({apiKey:()=>vault.get('youversion')});
  const keyAction=(name,payload)=>{if(payload?.action==='save')return saveKey(vault,name,payload.key);if(payload?.action==='remove'){try{vault.remove(name);return {ok:true,persistent:vault.persistent}}catch{return {ok:false,error:'storage'}}}return {ok:false,error:'invalid'}};
  protocol.handle('bible',request=>{const url=new URL(request.url);if(url.hostname!=='app'||!assets.has(url.pathname))return new Response('Not found',{status:404});return net.fetch(pathToFileURL(path.join(__dirname,url.pathname.slice(1))).toString())});
  ipcMain.handle('study:status',event=>({configured:trusted(event)&&study.configured,saved:trusted(event)&&Boolean(vault.get('openai')),persistent:vault.persistent}));
@@ -25,6 +27,10 @@ app.whenReady().then(()=>{
  ipcMain.handle('esv:status',event=>({configured:trusted(event)&&esv.configured,saved:trusted(event)&&Boolean(vault.get('esv')),persistent:vault.persistent}));
  ipcMain.handle('esv:passage',(event,payload)=>trusted(event)?esv.passage(payload):{ok:false,error:'unavailable'});
  ipcMain.handle('esv:key',(event,payload)=>trusted(event)?keyAction('esv',payload):{ok:false,error:'unavailable'});
+ ipcMain.handle('licensed:status',event=>({configured:trusted(event)&&licensed.configured,saved:trusted(event)&&Boolean(vault.get('youversion')),persistent:vault.persistent}));
+ ipcMain.handle('licensed:search',(event,payload)=>trusted(event)?licensed.search(payload):{ok:false,error:'unavailable'});
+ ipcMain.handle('licensed:batch',(event,payload)=>trusted(event)?licensed.batch(payload):{ok:false,error:'unavailable'});
+ ipcMain.handle('licensed:key',(event,payload)=>{if(!trusted(event))return {ok:false,error:'unavailable'};const result=keyAction('youversion',payload);if(result.ok)licensed.reset();return result});
  ipcMain.handle('map:status',event=>({configured:trusted(event)&&maps.configured,saved:trusted(event)&&Boolean(vault.get('maps')),signingSaved:trusted(event)&&Boolean(vault.get('mapsSigningSecret')),signingConfigured:trusted(event)&&Boolean(vault.get('mapsSigningSecret')||process.env.GOOGLE_MAPS_URL_SIGNING_SECRET),persistent:vault.persistent}));
  ipcMain.handle('map:render',(event,payload)=>trusted(event)?maps.getMap(payload):{ok:false,error:'Unavailable'});
  ipcMain.handle('map:key',(event,payload)=>trusted(event)?keyAction(payload?.kind==='signing'?'mapsSigningSecret':'maps',payload):{ok:false,error:'unavailable'});

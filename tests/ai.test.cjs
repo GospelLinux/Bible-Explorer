@@ -1,6 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),{createStudyService}=require('../ai.cjs');
 const input={model:'gpt-6-luna',question:'How are these connected?',language:'en',reference:'John 3:16',translation:'KJV',passage:'For God so loved the world.',connections:[{reference:'John 3:17',text:'For God sent not his Son.',direction:'out'}]};
+test('licensed online translations are not sent to AI study services',()=>{
+ const {prepareStudy}=require('../ai.cjs');for(const translation of ['LSB','NIV','ESV','DHH94I','RVA2015','NVI'])assert.equal(prepareStudy({...input,translation}),null);assert.ok(prepareStudy({...input,translation:'WEBUS'}));
+});
 test('AI request uses environment credential only at the API and reads all text outputs',async()=>{
  let sent;const svc=createStudyService({apiKey:'fake-test-key',fetchImpl:async(url,opts)=>{sent={url,opts};return {ok:true,json:async()=>({output:[{type:'reasoning'},{type:'message',content:[{type:'output_text',text:'First.'},{type:'output_text',text:'Second.'}]}]})}}});
  const result=await svc.ask(input);assert.deepEqual(result,{ok:true,text:'First.\nSecond.'});assert.equal(sent.url,'https://api.openai.com/v1/responses');assert.equal(sent.opts.headers.Authorization,'Bearer fake-test-key');const body=JSON.parse(sent.opts.body);assert.equal(body.store,false);assert.ok(body.input.includes('John 3:16'));assert.ok(body.input.includes('John 3:17'));assert.equal(JSON.stringify(result).includes('fake-test-key'),false);
