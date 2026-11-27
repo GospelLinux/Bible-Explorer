@@ -1,6 +1,6 @@
 # Bible Explorer
 
-Developed by Arnold Moran. A local English/Spanish Bible search and cross-reference explorer for Windows and the browser. Search Bible text offline; the optional AI feature uses an internet connection.
+Developed by Gospel Linux. A local English/Spanish Bible search and cross-reference explorer for Windows and the browser. Search Bible text offline; the optional AI feature uses an internet connection.
 
 ## Run
 
