@@ -1,6 +1,6 @@
 {
   "name": "bible-explorer",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "English and Spanish Bible search and cross-reference explorer",
   "main": "desktop.cjs",
@@ -27,6 +27,7 @@
       "index.html",
       "style.css",
       "app.js",
+      "shared-service-config.js",
       "verses.json",
       "cross-references.json",
       "package.json",

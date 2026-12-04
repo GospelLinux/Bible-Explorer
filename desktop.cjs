@@ -11,7 +11,7 @@ const {createLicensedService}=require('./licensed-service.cjs');
 // Allows isolated development/test profiles without touching the normal Windows settings.
 if(process.env.BIBLE_EXPLORER_DATA_DIR&&path.isAbsolute(process.env.BIBLE_EXPLORER_DATA_DIR))app.setPath('userData',path.resolve(process.env.BIBLE_EXPLORER_DATA_DIR));
 protocol.registerSchemesAsPrivileged([{scheme:'bible',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
-const assets=new Set(['/index.html','/style.css','/app.js','/search.mjs','/editions.mjs','/gematria.mjs','/original.mjs','/original-language.json','/hebrew-spanish.json','/geography.mjs','/geography.json','/assets/theme/bible-connections-hero.png','/assets/theme/app-icon.svg','/verses.json','/cross-references.json']);
+const assets=new Set(['/index.html','/style.css','/app.js','/shared-service-config.js','/search.mjs','/editions.mjs','/gematria.mjs','/original.mjs','/original-language.json','/hebrew-spanish.json','/geography.mjs','/geography.json','/assets/theme/bible-connections-hero.png','/assets/theme/app-icon.svg','/verses.json','/cross-references.json']);
 function trusted(event){try{const u=new URL(event.senderFrame.url);return event.senderFrame===event.sender.mainFrame&&u.protocol==='bible:'&&u.hostname==='app'&&u.pathname==='/index.html'}catch{return false}}
 app.whenReady().then(()=>{
  const encryption=safeStorage.isEncryptionAvailable()?{file:path.join(app.getPath('userData'),'protected-settings.bin'),encrypt:value=>safeStorage.encryptString(value),decrypt:value=>safeStorage.decryptString(value)}:{};
